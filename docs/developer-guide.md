@@ -59,6 +59,10 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 
 For a UI change, exercise the affected page in the desktop build. Check keyboard navigation, the minimum 1024 × 700 window, and the empty state when a sensor or report is unavailable. For a chart, pause and resume the display and check that each new sample advances the time axis once.
 
+### Optional GitHub Actions workflows
+
+The [Windows CI template](workflows/ci.yml) checks pull requests and pushes to the main branch. The [installer template](workflows/release.yml) runs on demand and uploads the installers as build artifacts for review. To enable these workflows in a fork, copy them into `.github/workflows/` and commit them with a GitHub account that has workflow write access. The templates in `docs/workflows/` are inactive.
+
 ## Package a Windows release
 
 Keep the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` aligned with the lockfiles and [changelog](../CHANGELOG.md). Build from the commit intended for the release tag.

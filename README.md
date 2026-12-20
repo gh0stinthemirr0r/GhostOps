@@ -106,7 +106,7 @@ Invoke-RestMethod http://127.0.0.1:7700/api/v1/health
 
 ## Build from source
 
-The published binaries target **Windows x64**. The project uses Tauri 2, Rust, SvelteKit, Svelte 5, TypeScript, Chart.js and WebGL 2. The Windows build requires Node.js with npm, stable Rust for MSVC, WebView2, and Visual Studio's **Desktop development with C++** workload with the Windows SDK. CI uses Node.js 24.
+The published binaries target **Windows x64**. The project uses Tauri 2, Rust, SvelteKit, Svelte 5, TypeScript, Chart.js and WebGL 2. The Windows build requires Node.js with npm, stable Rust for MSVC, WebView2, and Visual Studio's **Desktop development with C++** workload with the Windows SDK. The Windows build was tested with Node.js 24.
 
 ```powershell
 git clone https://github.com/gh0stinthemirr0r/GhostOps.git
