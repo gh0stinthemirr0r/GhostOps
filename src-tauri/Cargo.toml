@@ -1,0 +1,101 @@
+[package]
+name = "ghostops"
+version = "1.0.0"
+description = "GhostOps — Unified Endpoint Intelligence"
+license = "MIT"
+repository = "https://github.com/gh0stinthemirr0r/GhostOps"
+edition = "2021"
+
+[features]
+default = ["nvidia-gpu", "amd-gpu", "windows-wmi", "fleet"]
+nvidia-gpu = ["dep:nvml-wrapper"]
+amd-gpu = ["dep:amdgpu-sysfs"]
+windows-wmi = ["dep:wmi"]
+macos-smc = []
+fleet = ["dep:mdns-sd", "dep:rcgen", "dep:rustls", "dep:rustls-pemfile", "dep:tokio-rustls"]
+
+[dependencies]
+# ── Tauri 2.0 Core ──
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-shell = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-os = "2"
+tauri-plugin-http = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-process = "2"
+
+# ── System Intelligence ──
+sysinfo = { version = "0.32", features = ["component"] }
+nvml-wrapper = { version = "0.10", optional = true }
+raw-cpuid = "11"
+battery = "0.7"
+
+# ── Storage ──
+rusqlite = { version = "0.32", features = ["bundled", "serde_json", "backup"] }
+r2d2 = "0.8"
+r2d2_sqlite = "0.25"
+
+# ── Async & Networking ──
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.7", features = ["ws", "json"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+# ── Serialization ──
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# ── Export Engines ──
+csv = "1.3"
+rust_xlsxwriter = "0.80"
+printpdf = "0.7"
+
+# ── Utilities ──
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1"
+thiserror = "2"
+once_cell = "1"
+parking_lot = "0.12"
+dashmap = "6"
+hostname = "0.4"
+local-ip-address = "0.6"
+notify = "7"
+
+# ── Phase 8: Fleet + Webhooks + TLS ──
+mdns-sd = { version = "0.12", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "gzip", "brotli"] }
+rcgen = { version = "0.13", optional = true }
+rustls = { version = "0.23", optional = true }
+rustls-pemfile = { version = "2", optional = true }
+tokio-rustls = { version = "0.26", optional = true }
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+dirs = "6.0.0"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+winreg = "0.55.0"
+wmi = { version = "0.14", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+amdgpu-sysfs = { version = "0.14", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+notify = { version = "7", features = ["macos_fsevent"] }

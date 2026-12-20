@@ -1,0 +1,1234 @@
+openapi: 3.0.3
+info:
+  title: GhostOps REST API
+  description: |
+    Unified Endpoint Intelligence API. Provides real-time system telemetry,
+    historical data, alerts, benchmarks, fleet monitoring, and export
+    capabilities. All responses use a standard JSON envelope with `success`,
+    `data`, `error`, and `timestamp` fields.
+  version: 1.0.0
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  contact:
+    name: GhostOps
+    url: https://github.com/gh0stinthemirr0r/GhostOps
+
+servers:
+  - url: http://127.0.0.1:7700/api/v1
+    description: Local development server
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Health
+    description: Service health and metadata
+  - name: Snapshots
+    description: Live system telemetry snapshots
+  - name: History
+    description: Historical telemetry data
+  - name: Alerts
+    description: Alert rules and triggered alerts
+  - name: Benchmarks
+    description: Hardware benchmark operations
+  - name: Export
+    description: Report export in various formats
+  - name: Configuration
+    description: Runtime configuration management
+  - name: Fleet
+    description: Fleet monitoring and peer management
+  - name: Webhooks
+    description: Webhook integration management
+  - name: Security
+    description: TLS and authentication management
+  - name: WebSocket
+    description: Real-time event streaming
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      description: Returns service status. Does not require authentication.
+      security: []
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Service is operational
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: operational
+                  service:
+                    type: string
+                    example: GhostOps API
+                  version:
+                    type: string
+                    example: 1.0.0
+                  uptime_seconds:
+                    type: integer
+                    example: 3600
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /info:
+    get:
+      tags: [Health]
+      summary: System information
+      description: Returns static system identity, CPU info, GPU info, disk list, and network interfaces.
+      operationId: getSystemInfo
+      responses:
+        "200":
+          description: System information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+        "503":
+          description: No data collected yet
+
+  /snapshot:
+    get:
+      tags: [Snapshots]
+      summary: Full system snapshot
+      description: Returns the latest complete system snapshot including all subsystems.
+      operationId: getFullSnapshot
+      responses:
+        "200":
+          description: Full snapshot
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/SystemSnapshot"
+        "503":
+          description: No data collected yet
+
+  /snapshot/{subsystem}:
+    get:
+      tags: [Snapshots]
+      summary: Subsystem snapshot
+      description: Returns snapshot data for a specific subsystem.
+      operationId: getSubsystemSnapshot
+      parameters:
+        - name: subsystem
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [cpu, gpu, memory, disks, network, sensors, processes, battery]
+      responses:
+        "200":
+          description: Subsystem snapshot data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+        "503":
+          description: No data collected yet
+
+  /history/sensors:
+    get:
+      tags: [History]
+      summary: Sensor history
+      description: Returns historical readings for a specific sensor.
+      operationId: getSensorHistory
+      parameters:
+        - name: sensor_id
+          in: query
+          required: true
+          schema:
+            type: string
+          description: The unique sensor identifier
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [Temperature, Voltage, FanSpeed, Power, Clock, Utilization]
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: RFC 3339 timestamp. Defaults to 1 hour ago.
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 1000
+      responses:
+        "200":
+          description: Sensor history records
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          sensor_id:
+                            type: string
+                          records:
+                            type: array
+                            items:
+                              $ref: "#/components/schemas/SensorReading"
+                          count:
+                            type: integer
+        "400":
+          description: Missing sensor_id parameter
+
+  /alerts:
+    get:
+      tags: [Alerts]
+      summary: Query alerts
+      description: Returns triggered alerts with optional filters.
+      operationId: getAlerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [Info, Warning, Critical, Emergency]
+        - name: acknowledged
+          in: query
+          schema:
+            type: boolean
+        - name: since
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Alert list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          alerts:
+                            type: array
+                            items:
+                              $ref: "#/components/schemas/Alert"
+                          total:
+                            type: integer
+
+  /alerts/rules:
+    get:
+      tags: [Alerts]
+      summary: List alert rules
+      operationId: getAlertRules
+      responses:
+        "200":
+          description: Alert rules
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          rules:
+                            type: array
+                            items:
+                              $ref: "#/components/schemas/AlertRule"
+                          count:
+                            type: integer
+    post:
+      tags: [Alerts]
+      summary: Create alert rule
+      operationId: createAlertRule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, category, condition, threshold]
+              properties:
+                name:
+                  type: string
+                  example: CPU Overheating
+                sensor_id:
+                  type: string
+                category:
+                  type: string
+                  enum: [CpuUsage, CpuTemperature, GpuUsage, GpuTemperature, GpuVram, MemoryUsage, SwapUsage, DiskUsage, DiskTemperature, SensorTemperature, FanSpeed, NetworkErrors, ProcessCpu, BatteryLow, Custom]
+                condition:
+                  type: string
+                  enum: [GreaterThan, LessThan, EqualTo, GreaterThanOrEqual, LessThanOrEqual]
+                threshold:
+                  type: number
+                  example: 95.0
+                severity:
+                  type: string
+                  enum: [Info, Warning, Critical, Emergency]
+                  default: Warning
+                cooldown_seconds:
+                  type: integer
+                  default: 300
+      responses:
+        "201":
+          description: Rule created
+        "400":
+          description: Invalid category or condition
+
+  /alerts/rules/{id}:
+    put:
+      tags: [Alerts]
+      summary: Update alert rule
+      operationId: updateAlertRule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                condition:
+                  type: string
+                threshold:
+                  type: number
+                severity:
+                  type: string
+                cooldown_seconds:
+                  type: integer
+                enabled:
+                  type: boolean
+      responses:
+        "200":
+          description: Rule updated
+    delete:
+      tags: [Alerts]
+      summary: Delete alert rule
+      operationId: deleteAlertRule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Rule deleted
+
+  /alerts/{id}/acknowledge:
+    post:
+      tags: [Alerts]
+      summary: Acknowledge an alert
+      operationId: acknowledgeAlert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Alert acknowledged
+        "500":
+          description: Internal error
+
+  /export/{format}:
+    post:
+      tags: [Export]
+      summary: Export telemetry report
+      description: Generates a report file in the specified format and returns the file path.
+      operationId: exportReport
+      parameters:
+        - name: format
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [csv, xlsx, pdf, html]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExportRequest"
+      responses:
+        "200":
+          description: Export complete
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: export_complete
+                          format:
+                            type: string
+                          path:
+                            type: string
+        "503":
+          description: No data collected yet
+
+  /config:
+    get:
+      tags: [Configuration]
+      summary: Get configuration
+      description: Returns the current runtime configuration (auth token is redacted).
+      operationId: getConfig
+      responses:
+        "200":
+          description: Current configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+    put:
+      tags: [Configuration]
+      summary: Update configuration
+      description: Partially updates the runtime configuration. Only provided fields are changed.
+      operationId: updateConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                polling_interval_ms:
+                  type: integer
+                history_retention_days:
+                  type: integer
+                alerts_enabled:
+                  type: boolean
+                process_monitoring:
+                  type: boolean
+                max_processes_tracked:
+                  type: integer
+                sensor_log_interval_ms:
+                  type: integer
+                compaction_threshold_days:
+                  type: integer
+                notification_enabled:
+                  type: boolean
+                notification_min_severity:
+                  type: string
+                  enum: [Info, Warning, Critical, Emergency]
+                notification_sound:
+                  type: boolean
+      responses:
+        "200":
+          description: Configuration updated
+
+  /ws/stream:
+    get:
+      tags: [WebSocket]
+      summary: WebSocket event stream
+      description: |
+        Upgrades to a WebSocket connection for real-time event streaming.
+        Events are JSON-encoded `GhostEvent` variants including SnapshotReady,
+        AlertTriggered, SensorUpdate, BenchmarkProgress, BenchmarkComplete,
+        FleetPeerOnline, FleetPeerOffline, and more.
+
+        Authentication via query parameter: `?token=your-token`
+      operationId: wsStream
+      parameters:
+        - name: token
+          in: query
+          schema:
+            type: string
+          description: Bearer token (alternative to Authorization header for WebSocket)
+      responses:
+        "101":
+          description: Switching Protocols (WebSocket upgrade)
+        "401":
+          description: Unauthorized
+
+  /fleet/peers:
+    get:
+      tags: [Fleet]
+      summary: List fleet peers
+      operationId: listFleetPeers
+      responses:
+        "200":
+          description: Peer list
+        "503":
+          description: Fleet not enabled
+    post:
+      tags: [Fleet]
+      summary: Add a peer manually
+      operationId: addFleetPeer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address]
+              properties:
+                address:
+                  type: string
+                  example: "192.168.1.50:7700"
+                auth_token:
+                  type: string
+                use_tls:
+                  type: boolean
+                  default: false
+      responses:
+        "201":
+          description: Peer added
+        "503":
+          description: Fleet not enabled
+
+  /fleet/peers/{peer_id}:
+    get:
+      tags: [Fleet]
+      summary: Get peer details
+      operationId: getFleetPeerDetail
+      parameters:
+        - name: peer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Peer detail
+        "404":
+          description: Peer not found
+    delete:
+      tags: [Fleet]
+      summary: Remove a peer
+      operationId: removeFleetPeer
+      parameters:
+        - name: peer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Peer removed
+
+  /fleet/snapshot:
+    get:
+      tags: [Fleet]
+      summary: Fleet-wide snapshot
+      description: Returns an aggregate snapshot of all peers with health status.
+      operationId: getFleetSnapshot
+      responses:
+        "200":
+          description: Fleet snapshot
+        "503":
+          description: Fleet not enabled
+
+  /fleet/alerts:
+    get:
+      tags: [Fleet]
+      summary: Fleet-wide alerts
+      description: Returns aggregated alerts from all online peers.
+      operationId: getFleetAlerts
+      responses:
+        "200":
+          description: Fleet alerts
+        "503":
+          description: Fleet not enabled
+
+  /webhooks:
+    get:
+      tags: [Webhooks]
+      summary: List webhook configurations
+      operationId: listWebhooks
+      responses:
+        "200":
+          description: Webhook list
+    post:
+      tags: [Webhooks]
+      summary: Create a webhook
+      operationId: createWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, url, webhook_type]
+              properties:
+                name:
+                  type: string
+                  example: Slack Alerts
+                url:
+                  type: string
+                  format: uri
+                webhook_type:
+                  type: string
+                  enum: [Slack, Discord, PagerDuty, MsTeams, GenericHttp]
+                enabled:
+                  type: boolean
+                  default: true
+                secret:
+                  type: string
+                min_severity:
+                  type: string
+                  enum: [Info, Warning, Critical, Emergency]
+                  default: Warning
+                cooldown_seconds:
+                  type: integer
+                  default: 300
+                include_snapshot:
+                  type: boolean
+                  default: false
+                max_retries:
+                  type: integer
+                  default: 3
+                retry_delay_ms:
+                  type: integer
+                  default: 2000
+      responses:
+        "201":
+          description: Webhook created
+
+  /webhooks/{id}:
+    put:
+      tags: [Webhooks]
+      summary: Update a webhook
+      operationId: updateWebhook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, url, webhook_type]
+              properties:
+                name:
+                  type: string
+                url:
+                  type: string
+                  format: uri
+                webhook_type:
+                  type: string
+                  enum: [Slack, Discord, PagerDuty, MsTeams, GenericHttp]
+                enabled:
+                  type: boolean
+                secret:
+                  type: string
+                min_severity:
+                  type: string
+                cooldown_seconds:
+                  type: integer
+                include_snapshot:
+                  type: boolean
+                max_retries:
+                  type: integer
+                retry_delay_ms:
+                  type: integer
+      responses:
+        "200":
+          description: Webhook updated
+    delete:
+      tags: [Webhooks]
+      summary: Delete a webhook
+      operationId: deleteWebhook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Webhook deleted
+
+  /webhooks/{id}/test:
+    post:
+      tags: [Webhooks]
+      summary: Test a webhook
+      description: Sends a test payload to the webhook endpoint and returns the response.
+      operationId: testWebhook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Test result with status code and response body
+        "503":
+          description: Webhooks not configured
+
+  /security/tls:
+    get:
+      tags: [Security]
+      summary: Get TLS status
+      operationId: getTlsStatus
+      responses:
+        "200":
+          description: TLS status
+
+  /security/tls/regenerate:
+    post:
+      tags: [Security]
+      summary: Regenerate TLS certificate
+      description: Generates a new self-signed certificate for the API server.
+      operationId: regenerateTlsCert
+      responses:
+        "200":
+          description: Certificate regenerated
+        "503":
+          description: TLS not configured
+
+  /security/token/rotate:
+    post:
+      tags: [Security]
+      summary: Rotate API auth token
+      description: Generates a new UUID v4 auth token and returns it. The old token is immediately invalidated.
+      operationId: rotateAuthToken
+      responses:
+        "200":
+          description: New token
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: rotated
+                          token:
+                            type: string
+                            format: uuid
+
+  /security/token/validate:
+    get:
+      tags: [Security]
+      summary: Validate current auth token
+      operationId: validateAuthToken
+      responses:
+        "200":
+          description: Token is valid
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Set `api_auth_token` in ghostops.toml. Pass via `Authorization: Bearer <token>`.
+        The /health endpoint is exempt from authentication.
+
+  schemas:
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          nullable: true
+        error:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+
+    SystemSnapshot:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        identity:
+          $ref: "#/components/schemas/EndpointIdentity"
+        cpu_info:
+          $ref: "#/components/schemas/CpuInfo"
+        cpu_metrics:
+          $ref: "#/components/schemas/CpuMetrics"
+        gpu_info:
+          type: array
+          items:
+            $ref: "#/components/schemas/GpuInfo"
+        gpu_metrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/GpuMetrics"
+        memory:
+          $ref: "#/components/schemas/MemoryMetrics"
+        disks:
+          type: array
+          items:
+            $ref: "#/components/schemas/DiskInfo"
+        networks:
+          type: array
+          items:
+            $ref: "#/components/schemas/NetworkInterface"
+        sensors:
+          type: array
+          items:
+            $ref: "#/components/schemas/SensorReading"
+        processes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProcessInfo"
+        battery:
+          $ref: "#/components/schemas/BatteryInfo"
+          nullable: true
+
+    EndpointIdentity:
+      type: object
+      properties:
+        hostname:
+          type: string
+        os_name:
+          type: string
+        os_version:
+          type: string
+        os_arch:
+          type: string
+        kernel_version:
+          type: string
+        machine_id:
+          type: string
+        boot_time:
+          type: string
+        local_ip:
+          type: string
+        domain:
+          type: string
+          nullable: true
+
+    CpuInfo:
+      type: object
+      properties:
+        model_name:
+          type: string
+          example: "AMD Ryzen 9 7950X"
+        vendor:
+          type: string
+        physical_cores:
+          type: integer
+        logical_cores:
+          type: integer
+        base_frequency_mhz:
+          type: integer
+        architecture:
+          type: string
+        cache_l1:
+          type: integer
+          nullable: true
+        cache_l2:
+          type: integer
+          nullable: true
+        cache_l3:
+          type: integer
+          nullable: true
+        instruction_sets:
+          type: array
+          items:
+            type: string
+        microcode_version:
+          type: string
+          nullable: true
+
+    CpuMetrics:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        global_usage_percent:
+          type: number
+          format: float
+        per_core_usage:
+          type: array
+          items:
+            type: number
+            format: float
+        per_core_frequency_mhz:
+          type: array
+          items:
+            type: integer
+        temperature_celsius:
+          type: number
+          format: float
+          nullable: true
+        per_core_temperature:
+          type: array
+          items:
+            type: number
+            format: float
+        voltage:
+          type: number
+          format: float
+          nullable: true
+        power_draw_watts:
+          type: number
+          format: float
+          nullable: true
+        throttle_detected:
+          type: boolean
+
+    GpuInfo:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "NVIDIA GeForce RTX 4090"
+        vendor:
+          type: string
+        driver_version:
+          type: string
+        vram_total_mb:
+          type: integer
+        pcie_gen:
+          type: integer
+          nullable: true
+        pcie_width:
+          type: integer
+          nullable: true
+        cuda_cores:
+          type: integer
+          nullable: true
+        compute_capability:
+          type: string
+          nullable: true
+
+    GpuMetrics:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        gpu_usage_percent:
+          type: number
+          format: float
+        vram_used_mb:
+          type: integer
+        vram_total_mb:
+          type: integer
+        temperature_celsius:
+          type: number
+          format: float
+        fan_speed_percent:
+          type: integer
+          nullable: true
+        power_draw_watts:
+          type: number
+          format: float
+          nullable: true
+        power_limit_watts:
+          type: number
+          format: float
+          nullable: true
+        clock_core_mhz:
+          type: integer
+        clock_memory_mhz:
+          type: integer
+        encoder_usage_percent:
+          type: integer
+          nullable: true
+        decoder_usage_percent:
+          type: integer
+          nullable: true
+
+    MemoryMetrics:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        total_bytes:
+          type: integer
+          format: int64
+        used_bytes:
+          type: integer
+          format: int64
+        available_bytes:
+          type: integer
+          format: int64
+        swap_total_bytes:
+          type: integer
+          format: int64
+        swap_used_bytes:
+          type: integer
+          format: int64
+        usage_percent:
+          type: number
+          format: float
+        swap_usage_percent:
+          type: number
+          format: float
+
+    SensorReading:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        sensor_id:
+          type: string
+        label:
+          type: string
+        category:
+          type: string
+          enum: [Temperature, Voltage, FanSpeed, Power, Clock, Utilization, Current, Frequency]
+        value:
+          type: number
+          format: double
+        unit:
+          type: string
+          example: "\u00B0C"
+        min_value:
+          type: number
+          nullable: true
+        max_value:
+          type: number
+          nullable: true
+        critical_threshold:
+          type: number
+          nullable: true
+        status:
+          type: string
+          enum: [Normal, Warning, Critical, Unknown]
+
+    DiskInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        mount_point:
+          type: string
+        file_system:
+          type: string
+        disk_type:
+          type: string
+          enum: [SSD, HDD, NVMe, Unknown]
+        total_bytes:
+          type: integer
+          format: int64
+        available_bytes:
+          type: integer
+          format: int64
+        is_removable:
+          type: boolean
+
+    NetworkInterface:
+      type: object
+      properties:
+        name:
+          type: string
+        mac_address:
+          type: string
+        ip_addresses:
+          type: array
+          items:
+            type: string
+        speed_mbps:
+          type: integer
+          nullable: true
+        interface_type:
+          type: string
+        is_up:
+          type: boolean
+
+    ProcessInfo:
+      type: object
+      properties:
+        pid:
+          type: integer
+        name:
+          type: string
+        cpu_usage:
+          type: number
+          format: float
+        memory_bytes:
+          type: integer
+          format: int64
+        disk_read_bytes:
+          type: integer
+          format: int64
+        disk_write_bytes:
+          type: integer
+          format: int64
+        status:
+          type: string
+        start_time:
+          type: string
+        user:
+          type: string
+          nullable: true
+        parent_pid:
+          type: integer
+          nullable: true
+        thread_count:
+          type: integer
+          nullable: true
+
+    BatteryInfo:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [Charging, Discharging, Full, NotCharging, Unknown]
+        charge_percent:
+          type: number
+          format: float
+        voltage:
+          type: number
+          format: float
+          nullable: true
+        temperature_celsius:
+          type: number
+          format: float
+          nullable: true
+        time_to_empty_mins:
+          type: integer
+          nullable: true
+        time_to_full_mins:
+          type: integer
+          nullable: true
+        cycle_count:
+          type: integer
+          nullable: true
+        health_percent:
+          type: number
+          format: float
+          nullable: true
+        technology:
+          type: string
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rule_id:
+          type: string
+          format: uuid
+        rule_name:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [Info, Warning, Critical, Emergency]
+        category:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        sensor_id:
+          type: string
+          nullable: true
+        value:
+          type: number
+          nullable: true
+        threshold:
+          type: number
+          nullable: true
+        acknowledged:
+          type: boolean
+
+    AlertRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sensor_id:
+          type: string
+          nullable: true
+        sensor_category:
+          type: string
+          enum: [CpuUsage, CpuTemperature, GpuUsage, GpuTemperature, GpuVram, MemoryUsage, SwapUsage, DiskUsage, DiskTemperature, SensorTemperature, FanSpeed, NetworkErrors, ProcessCpu, BatteryLow, Custom]
+        condition:
+          type: string
+          enum: [GreaterThan, LessThan, EqualTo, GreaterThanOrEqual, LessThanOrEqual]
+        threshold:
+          type: number
+        severity:
+          type: string
+          enum: [Info, Warning, Critical, Emergency]
+        enabled:
+          type: boolean
+        cooldown_secs:
+          type: integer
+        last_fired:
+          type: string
+          format: date-time
+          nullable: true
+
+    ExportRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          example: GhostOps System Report
+
+    ExportRecord:
+      type: object
+      properties:
+        status:
+          type: string
+          example: export_complete
+        format:
+          type: string
+          enum: [csv, xlsx, pdf, html]
+        path:
+          type: string
+          description: Filesystem path to the generated report file

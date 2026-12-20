@@ -1,0 +1,587 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Chase Echoes Audio — plugin-editor theme layer
+   Loaded after global.css. Re-maps the design tokens and restyles the
+   shared primitives to match the Chase Echoes VST3 editors ("Midnight"):
+   deep teal panels, mint accent, mono readout wells, bold sans labels.
+   Fonts: Space Grotesk / DM Sans are used when available, otherwise the
+   bundled Ubuntu Sans is the fallback.
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-void: #080d13;
+  --bg-primary: #0a1418;
+  --bg-surface: #0d1f23;
+  --bg-elevated: #12292d;
+  --bg-inset: #071316;
+  --bg-overlay: rgba(6, 12, 16, 0.86);
+
+  --glass-bg: rgba(12, 30, 34, 0.8);
+  --glass-border: rgba(214, 242, 250, 0.09);
+  --glass-blur: 14px;
+  --glass-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(214, 242, 250, 0.05);
+
+  --cyan: #83eed5;
+  --cyan-dim: #4fb9a4;
+  --cyan-glow: rgba(131, 238, 213, 0.2);
+  --cp-yellow: #b8c4ff;
+  --cp-yellow-dim: #8f9be0;
+  --cp-yellow-glow: rgba(184, 196, 255, 0.22);
+  --cp-red: #ff6b7d;
+  --cp-red-glow: rgba(255, 107, 125, 0.26);
+  --violet: #8f8cf5;
+  --violet-dim: #6f6cd0;
+  --violet-glow: rgba(143, 140, 245, 0.22);
+  --magenta: #b79cf7;
+
+  --green: #6fe3a5;
+  --amber: #f2c66d;
+  --red: #ff6b7d;
+  --blue: #7fb8ff;
+
+  --text-primary: #f2f5f2;
+  --text-secondary: #c9d3da;
+  --text-tertiary: #8a9a9c;
+  --text-disabled: #4d5c60;
+
+  --border-subtle: rgba(214, 242, 250, 0.07);
+  --border-default: rgba(214, 242, 250, 0.14);
+
+  --gradient-neon: linear-gradient(135deg, #83eed5 0%, #b8c4ff 100%);
+  --gradient-cyber: linear-gradient(90deg, #83eed5 0%, #9fd9ee 55%, #b8c4ff 100%);
+  --gradient-warm: linear-gradient(135deg, #f2c66d, #ff6b7d);
+  --gradient-cool: linear-gradient(135deg, #8f8cf5, #83eed5);
+
+  --font-display: 'Space Grotesk', 'Ubuntu Sans', system-ui, sans-serif;
+  --font-body: 'DM Sans', 'Ubuntu Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+body {
+  background: #080d13;
+  letter-spacing: 0.005em;
+}
+
+/* Calm the cyberpunk overlays (scanlines / noise) */
+body::before,
+body::after,
+.main-content::before,
+.main-content::after {
+  opacity: 0.18;
+}
+
+/* ── Shell chrome ──────────────────────────────────────────────────── */
+
+.sidebar,
+.header,
+.status-footer {
+  background: rgba(8, 19, 23, 0.78);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border-color: var(--border-subtle);
+  box-shadow: none;
+}
+
+.header-title,
+.panel-title,
+.modal-title,
+.mc-label,
+.form-label,
+.score-label,
+.gauge-center-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: none;
+}
+
+.header-title,
+.panel-title,
+.modal-title {
+  color: var(--text-primary);
+}
+
+.status-footer,
+.footer-item {
+  font-family: var(--font-body);
+  color: var(--text-tertiary);
+}
+
+/* ── Panels (plugin sections) ──────────────────────────────────────── */
+
+.glass-panel,
+.metric-card,
+.benchmark-card,
+.core-card,
+.modal {
+  background: linear-gradient(180deg, rgba(17, 40, 44, 0.84) 0%, rgba(11, 28, 32, 0.84) 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  clip-path: none;
+}
+
+.glass-panel:hover,
+.metric-card:hover,
+.benchmark-card:hover,
+.core-card:hover {
+  border-color: rgba(131, 238, 213, 0.26);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(214, 242, 250, 0.07);
+}
+
+.panel-header {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ── Readouts (mono mint values in dark wells) ─────────────────────── */
+
+.mc-value,
+.sensor-value,
+.score-number,
+.gauge-center-val,
+.header-clock,
+.net-speed,
+.disk-pct {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  text-shadow: none;
+  letter-spacing: 0;
+}
+
+.mc-unit,
+.mc-sub,
+.sensor-range,
+.disk-meta {
+  color: var(--text-tertiary);
+}
+
+.form-input,
+.form-select,
+.header-search,
+.command-palette-input,
+.json-viewer {
+  background: var(--bg-inset);
+  border: 1px solid rgba(214, 242, 250, 0.08);
+  border-radius: var(--radius-md);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.form-input:focus,
+.form-select:focus,
+.header-search:focus-within,
+.command-palette-input:focus {
+  border-color: rgba(131, 238, 213, 0.55);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(131, 238, 213, 0.12);
+  outline: none;
+}
+
+/* ── Buttons (plugin toolbar) ──────────────────────────────────────── */
+
+.btn,
+.header-btn,
+.export-btn,
+.segmented-btn,
+.time-range-btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--text-primary);
+  background: #12292d;
+  border: 1px solid rgba(214, 242, 250, 0.1);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 1px 0 rgba(214, 242, 250, 0.05);
+  text-shadow: none;
+  clip-path: none;
+  transition:
+    background var(--duration-fast) var(--ease-smooth),
+    border-color var(--duration-fast) var(--ease-smooth),
+    color var(--duration-fast) var(--ease-smooth);
+}
+
+.btn:hover,
+.header-btn:hover,
+.export-btn:hover,
+.segmented-btn:hover,
+.time-range-btn:hover {
+  background: #183639;
+  border-color: rgba(131, 238, 213, 0.34);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(214, 242, 250, 0.08);
+  transform: none;
+}
+
+.btn-primary {
+  background: #83eed5;
+  border-color: #83eed5;
+  color: #06211c;
+}
+
+.btn-primary:hover {
+  background: #a3f5e2;
+  border-color: #a3f5e2;
+  color: #06211c;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-danger {
+  background: rgba(255, 107, 125, 0.12);
+  border-color: rgba(255, 107, 125, 0.4);
+  color: #ffb3bc;
+}
+
+.segmented-control,
+.time-range-selector {
+  background: var(--bg-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.segmented-btn.active,
+.time-range-btn.active,
+.settings-nav-item.active {
+  background: rgba(131, 238, 213, 0.16);
+  border-color: rgba(131, 238, 213, 0.6);
+  color: #83eed5;
+}
+
+/* ── Meters (slider-style tracks) ──────────────────────────────────── */
+
+.progress-bar,
+.disk-bar,
+.sensor-range-bar,
+.proc-cpu-bar {
+  background: rgba(214, 242, 250, 0.13);
+  border: none;
+  border-radius: var(--radius-full);
+  box-shadow: none;
+}
+
+.progress-bar-fill,
+.disk-bar-fill {
+  border-radius: var(--radius-full);
+  box-shadow: none;
+}
+
+/* ── Tables, tags, misc ────────────────────────────────────────────── */
+
+.data-table th,
+.kv-table th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.data-table td,
+.kv-table td {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.data-table tbody tr:hover {
+  background: rgba(131, 238, 213, 0.05);
+}
+
+.tag,
+.method-badge,
+.instruction-badge {
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+
+.tooltip,
+.toast {
+  background: #0d1f23;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+::selection {
+  background: rgba(131, 238, 213, 0.3);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(214, 242, 250, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(131, 238, 213, 0.45);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Editor frame — the app is a plugin window floating over the 3D scene
+   (Chase Echoes "Studio Collection" editors: Selva, Sibilia)
+   ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', 'Ubuntu Sans', system-ui, sans-serif;
+  --font-body: 'DM Sans Variable', 'DM Sans', 'Ubuntu Sans', system-ui, sans-serif;
+  --ce-line: rgba(214, 242, 250, 0.16);
+  --ce-panel: rgba(15, 35, 40, 0.94);
+}
+
+body { background: #06090e; }
+body::after,
+.main-content::before,
+.main-content::after,
+.header::before,
+.header::after,
+.panel-title::before,
+.metric-card::before,
+.nav-btn.active::before { content: none; display: none; }
+
+.app-shell {
+  position: fixed;
+  inset: 26px clamp(24px, 6.5vw, 130px);
+  height: auto;
+  background: rgba(9, 21, 25, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(214, 242, 250, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 1100px) {
+  .app-shell { inset: 10px; }
+}
+
+/* ── Toolbar ───────────────────────────────────────────────────────── */
+
+.app-shell .header {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 12px;
+  gap: 8px;
+}
+.app-shell .header .header-right { gap: 6px; }
+
+.ce-name-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  min-width: 190px;
+  padding: 0 14px 0 9px;
+  background: var(--bg-inset);
+  border: 1px solid var(--ce-line);
+  border-radius: 5px;
+}
+.ce-name-text { display: flex; flex-direction: column; line-height: 1.15; }
+.ce-plugin-name { font-family: var(--font-body); font-weight: 800; font-size: 13px; color: var(--cyan); }
+.ce-plugin-tag { font-family: var(--font-body); font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+
+.app-shell .header .header-btn,
+.app-shell .header .header-status,
+.app-shell .header .header-search,
+.app-shell .header .header-clock {
+  height: 30px;
+  width: auto;
+  min-width: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg-inset);
+  border: 1px solid var(--ce-line);
+  border-radius: 5px;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--text-primary);
+}
+.app-shell .header .header-search { min-width: 220px; justify-content: flex-start; cursor: pointer; }
+.app-shell .header .header-search::placeholder { color: var(--text-primary); opacity: 1; }
+.app-shell .header .header-btn:hover,
+.app-shell .header .header-search:hover { border-color: rgba(131, 238, 213, 0.6); background: #0d2126; }
+.app-shell .header .header-btn.fx-on { background: var(--cyan); border-color: var(--cyan); color: #06211c; }
+
+/* ── Sidebar (browser column) ──────────────────────────────────────── */
+
+.app-shell .sidebar {
+  background: transparent;
+  backdrop-filter: none;
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+.app-shell .sidebar .nav-btn {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+  color: var(--text-secondary);
+}
+.app-shell .sidebar .nav-btn:hover { background: #0d2126; border-color: var(--ce-line); color: #fff; }
+.app-shell .sidebar .nav-btn.active,
+.app-shell .sidebar .nav-btn.active:hover {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #06211c;
+  box-shadow: none;
+}
+.app-shell .sidebar .nav-btn.active :is(.nav-label, .nav-icon) { color: #06211c; text-shadow: none; }
+.app-shell .sidebar .brand-text { font-family: var(--font-body); font-weight: 800; letter-spacing: 0.04em; text-shadow: none; }
+
+/* ── Footer strip ──────────────────────────────────────────────────── */
+
+.app-shell .status-footer {
+  background: transparent;
+  backdrop-filter: none;
+  border-top: 1px solid var(--border-subtle);
+}
+.app-shell .status-footer .footer-item {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+.app-shell .status-footer .ce-collection { font-weight: 800; letter-spacing: 0.08em; color: var(--text-primary); }
+@media (max-width: 1280px) { .ce-hints { display: none; } }
+
+/* ── Panels ────────────────────────────────────────────────────────── */
+
+.app-shell .main-content { padding: 12px; background: transparent; }
+
+.glass-panel,
+.metric-card,
+.benchmark-card,
+.core-card,
+.modal,
+.ce-panel {
+  background: var(--ce-panel);
+  border: 1px solid rgba(214, 242, 250, 0.1);
+  border-radius: 8px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.glass-panel:hover,
+.metric-card:hover,
+.benchmark-card:hover,
+.core-card:hover { box-shadow: none; transform: none; border-color: rgba(214, 242, 250, 0.2); }
+
+.app-shell .panel-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-primary);
+}
+.app-shell .panel-header { border-bottom: none; padding-bottom: 4px; }
+
+/* Buttons and segmented choices: square plugin buttons, active = filled accent */
+.btn,
+.header-btn,
+.export-btn,
+.segmented-btn,
+.time-range-btn {
+  background: var(--bg-inset);
+  border: 1px solid var(--ce-line);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+}
+.btn-primary,
+.app-shell .segmented-btn.active,
+.app-shell .time-range-btn.active,
+.app-shell .settings-nav-item.active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #06211c;
+  text-shadow: none;
+  box-shadow: none;
+}
+.segmented-control,
+.time-range-selector { background: transparent; border: none; gap: 6px; padding: 0; }
+.app-shell .time-range-btn { min-width: 64px; padding: 6px 14px; }
+
+/* ── Knob row (MetricCard cells inside one panel, divided by hairlines) ── */
+
+.metrics-row {
+  background: var(--ce-panel);
+  border: 1px solid rgba(214, 242, 250, 0.1);
+  border-radius: 8px;
+  padding: 14px 4px;
+  gap: 0;
+}
+.metrics-row .metric-card,
+.metrics-row .metric-card:hover {
+  background: none;
+  border: none;
+  border-right: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 2px 10px;
+  overflow: visible;
+}
+.metrics-row .metric-card:last-child { border-right: none; }
+.metric-card { display: flex; justify-content: center; padding: 14px 10px; }
+
+/* ── Dashboard editor top: hero knob | graph | LED meters ──────────── */
+
+.ce-top {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 172px;
+  gap: 10px;
+  align-items: stretch;
+}
+.ce-panel { padding: 14px 12px; }
+.ce-hero-knob { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.dashboard-grid .ce-hero-knob .health-gauge-wrapper { flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.ce-rule { width: 78%; height: 2px; border-radius: 2px; background: var(--cyan); opacity: 0.85; }
+.ce-name { font-family: var(--font-body); font-weight: 800; font-size: 12px; text-align: center; }
+.ce-sub { font-family: var(--font-body); font-weight: 700; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); text-align: center; }
+.ce-top .ce-graph { min-width: 0; }
+.ce-meters { display: flex; flex-direction: column; gap: 10px; }
+.ce-meters-head { display: flex; gap: 8px; font-family: var(--font-body); font-weight: 700; font-size: 9px; letter-spacing: 0.08em; color: var(--text-secondary); }
+.ce-meters-row { flex: 1; display: flex; justify-content: space-between; gap: 6px; min-height: 0; }
+@media (max-width: 1200px) {
+  .ce-top { grid-template-columns: 170px minmax(0, 1fr); }
+  .ce-meters { display: none; }
+}
+
+/* Knob row: always one row of six on desktop widths */
+.app-shell .dashboard-grid .metrics-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) {
+  .app-shell .dashboard-grid .metrics-row { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+}

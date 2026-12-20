@@ -1,0 +1,18 @@
+{
+  "identifier": "main-capability",
+  "description": "Main window capabilities for GhostOps",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "shell:allow-open",
+    "dialog:default",
+    "fs:default",
+    "notification:default",
+    "os:default",
+    "http:default",
+    "clipboard-manager:allow-read-text",
+    "clipboard-manager:allow-write-text",
+    "process:default",
+    "autostart:default"
+  ]
+}

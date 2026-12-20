@@ -1,0 +1,55 @@
+# Dependencies and build output
+/node_modules/
+/.svelte-kit/
+/build/
+/dist/
+/coverage/
+/src-tauri/target/
+/src-tauri/gen/
+/target/
+*.tsbuildinfo
+
+# Local telemetry, reports, settings and signing material
+ghostops.toml
+*.db
+*.db-*
+*.sqlite*
+*.log
+exports/
+backups/
+certs/
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.sig
+*.key.pub
+.env
+.env.*
+!.env.example
+.npmrc
+*.dmp
+*.pdb
+
+# Machine-specific tools and working files
+.vscode/
+.idea/
+.claude/
+.codex/
+.local-assets/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Archived drafts, exported pages and source bundles
+/docs/PHASE*.md
+/docs/Phase*Addendum.md
+/docs/INTERFACE.md
+/docs/OVERVIEW.md
+/docs/API.md
+/docs/*.htm
+/docs/*_files/
+/docs/*.zip
